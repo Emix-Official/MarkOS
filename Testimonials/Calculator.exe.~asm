@@ -1,0 +1,62 @@
+.model small
+.stack 100h
+
+.data
+msg1 db "Enter first digit (0-9):$"
+msg2 db 10, 13, "Enter second digit(0-9):$"
+msg3 db 10, 13, "The sum is:$"
+
+.code
+main proc
+; Intialize the data segment
+mov ax, @data
+mov ds, ax
+
+; Print the first prompt
+mov ah, 09h ; AH=09h DOS function to print the string
+lea dx, msg1 ;loading address of msg1 into dx
+int 21h ;Call DOX interrupt
+
+;Read the first digit from the keyboard
+mov ah, 01h ; AH=01h is the DOS function to read a character
+int 21h ; Call DOS interrupt (Input is stored in AL)
+sub al, 30h ;Convert ASCII character to actual decimal value
+mov bl, al ; Move the first number into BL to save it
+
+;Print the second prompt
+mov ah, 09h
+lea dx, msg2
+int 21h
+
+; Read the second digit from the keyboard
+mov ah, 01h
+int 21h
+sub al, 30h ;Convert ASCII to actual decimal value
+
+;Perform Addition
+add bl,al ; Add AL (second number) to BL (first number). Result is in BL
+add bl, 30h ;Convert the result back to ASCII character for printing
+
+
+;Print result message
+mov ah, 09h
+lea dx, msg3
+int 21h
+
+;Print the actual sum
+mov ah, 02h ;AH=02h is the DOS function to print a single character
+mov dl, bl ;Move the result from BL into DL (required for printing)
+int 21h
+
+
+;Safely Exit the program
+mov ah, 4ch ;AH=4ch is the DOS function to exit
+int 21h
+main endp
+end main
+
+
+
+
+
+; [SOURCE]: C:\emu8086\MySource\Calculator.asm
